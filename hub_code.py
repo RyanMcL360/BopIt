@@ -19,8 +19,8 @@ Five steps for the hub
 '''
 
 # health and damage
-startingHealth = 5
-damage = 1
+startingHealth = 10
+damage = 2
 
 # timing in ms
 startThreshold = 5000
@@ -39,9 +39,9 @@ button = Pin(PIN_BUTTON, Pin.IN, Pin.PULL_UP)
 PIN_SCK = 14
 PIN_MOSI = 12
 PIN_MISO = 13
-PIN_CS = 10
+PIN_CS = 8
 PIN_RST = 9
-PIN_WAIT = 8
+PIN_WAIT = 10
 PIN_LITE = 11
 
 # set up all of the pins
@@ -60,6 +60,201 @@ try:
 except Exception as err:
     print("Display failed to start: ", err)
     tft = None
+
+# screen setup
+
+# screen dimensions
+SCREEN_WIDTH = 800
+SCREEN_HEIGHT = 480
+
+# screen colors
+BG = (88, 4, 144)
+WHITE = (255, 255, 255)
+GREY = (70, 70, 70)
+GREEN = (0, 255, 0)
+YELLOW = (255, 234, 0)
+RED = (255, 0, 0)
+
+# layout
+TITLE_POSY = 40
+BAR_POSY = 100
+BAR_HEIGHT = 44
+BAR_WIDTH = 320
+SEG_GAP = 8
+SEG_WIDTH = (BAR_WIDTH - (startingHealth - 1) * SEG_GAP) // startingHealth
+P1_BAR_POSX = 40
+P2_BAR_POSX = 440
+COMMAND_POS = 240
+STATUS_POS = 380
+
+# draw functions
+
+# safe draw - call the relevant draw function, if error keep running game
+def drawSafe(fn, *args):
+    global tft
+
+    # if there is no screen return without doing anything
+    if tft is None:
+        return
+
+    # try to do the draw function
+    try:
+        fn(*args)
+    # if there is an error, show it and turn off screen
+    except Exception as err:
+        print("Display error: ", err)
+        tft = None
+
+# clear screen function
+def clearScreen():
+    # rectangle that fills the screen
+    tft.fill_rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, BG)
+
+# clear a specific line
+def clearBand(y, scale):
+    tft.fill_rectangle(0, y, SCREEN_WIDTH - 1, y + 16 * (scale + 1) - 1, BG)
+
+# draw centered text
+def drawCentered(text, y, scale, color):
+    # clear the band where we are writing
+    clearBand(y, scale)
+
+    # get the width and center it
+    width = len(text) * 8 * (scale + 1)
+    x = (SCREEN_WIDTH - width) // 2 
+
+    # draw string
+    tft.draw_str(text, x, y, color, BG, scale)
+
+# show the waiting message while game is idle
+def drawWaiting():
+    # clear the screen
+    clearScreen()
+
+    # draw the waiting messages
+    drawCentered("BRAWL-IT", 90, 3, WHITE)
+    drawCentered("WAITING FOR GAME START", 230, 2, YELLOW)
+    drawCentered("PRESS THE START BUTTON", 330, 1, WHITE)
+
+# show a specific message (errors)
+def showMessage(text):
+    # clear the screen
+    clearScreen()
+
+    # show the message
+    drawCentered(text, 210, 2, RED)
+
+# show the starting message when game is starting
+def showStarting():
+    # clear the screen
+    clearScreen()
+
+    # show game starting messages
+    drawCentered("GAME STARTING", 150, 3, WHITE)
+    drawCentered("GET READY!", 270, 2, WHITE)
+
+# get the current hp color
+def healthColor(hp):
+    if hp <= 2:
+        return RED
+    if hp <= 5:
+        return YELLOW
+    return GREEN
+
+# draw the HP bar
+def drawBar(x, hp):
+    # draw each segment for how much health is remaining
+    for i in range(startingHealth):
+        # get left edge
+        left = x + i * (SEG_WIDTH + SEG_GAP)
+
+        # get right edge
+        right = left + SEG_WIDTH - 1
+
+        # if we are below the current hp, draw it
+        if i < hp:
+            tft.fill_rectangle(left, BAR_POSY, right, BAR_POSY + BAR_HEIGHT - 1, healthColor(hp))
+        # we are above the current hp, don't draw it
+        else:
+            # show empty boxes
+            tft.fill_rectangle(left, BAR_POSY, right, BAR_POSY + BAR_HEIGHT - 1, BG)
+            tft.draw_rectangle(left, BAR_POSY, right, BAR_POSY + BAR_HEIGHT - 1, GREY)
+    
+# show the initial game screen
+def showGameScreen(p1, p2):
+    # clear the screen
+    clearScreen()
+
+    # draw the player 1 and 2 strings
+    tft.draw_str("PLAYER 1", P1_BAR_POSX, TITLE_POSY, WHITE, BG, 1)
+    tft.draw_str("PLAYER 2", P1_BAR_POSX, TITLE_POSY, WHITE, BG, 1)
+
+    # draw the health bars
+    drawBar(P1_BAR_POSX, p1)
+    drawBar(P2_BAR_POSX, p2)
+
+# show the current task
+def showTask(task):
+    # clear the band 
+    clearBand(STATUS_POS, 1)
+    if task == 1:
+        drawCentered("SHIELD IT!", COMMAND_POS, 3, WHITE)
+    elif task == 2:
+        drawCentered("ATTACK IT!", COMMAND_POS, 3, WHITE)
+    else:
+        drawCentered("JUMP IT!", COMMAND_POS, 3, WHITE)
+
+# get end of round status
+def roundStatus(t1, t2):
+    # if both are negative, both missed
+    if t1 < 0 and t2 < 0:
+        return "BOTH PLAYERS MISSED!"
+    # if 1 is negative, 1 missed
+    if t1 < 0:
+        return "PLAYER 1 MISSED!"
+    # if 2 is negative, 2 missed
+    if t2 < 0:
+        return "PLAYER 2 MISSED!"
+    # if 1 was faster, they win
+    if t1 < t2:
+        return "PLAYER 1 WINS THE ROUND!"
+    # if 2 was faster, they win
+    if t2 < t1:
+        return "PLAYER 2 WINS THE ROUND!"
+    # tie, no one takes damage
+    return "TIE - NO DAMAGE"
+
+# draw the end of round status
+def showRoundResult(p1, p2, t1, t2):
+    # clear the band
+    clearBand(COMMAND_POS, 3)
+
+    # draw the two health bars
+    drawBar(P1_BAR_POSX, p1)
+    drawBar(P2_BAR_POSX, p2):
+    drawCentered(roundStatus(t1, t2), STATUS_POS, 1, WHITE)
+
+# draw the winners
+def showWinner(winner):
+    # clear the band
+    clearBand(STATUS_POS, 1)
+
+    # if 1 won, show it
+    if winner == 1:
+        drawCentered("PLAYER 1 WINS!", COMMAND_POS, 3, GREEN)
+    # if 2 won, show it
+    elif winner == 2:
+        drawCentered("PLAYER 2 WINS!", COMMAND_POS, 3, GREEN)
+    # if there is a draw, show it
+    elif winner == 0:
+        drawCentered("DRAW", COMMAND_POS, 3, GREEN)
+    # game aborted
+    else:
+        drawCentered("GAME ABORTED", COMMAND_POS, 3, RED)
+        drawCentered("CONTROLLER NOT RESPONDING", STATUS_POS, 1, WHITE)
+
+        
+
 
 # ESP NOW setup
 
