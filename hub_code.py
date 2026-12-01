@@ -31,8 +31,8 @@ minThreshold = 1000
 delayMin = 1500
 delayMax = 3500
 
-# initialize button (pin 4 - GPIO)
-PIN_BUTTON = 4
+# initialize button (pin 6 - GPIO)
+PIN_BUTTON = 6
 button = Pin(PIN_BUTTON, Pin.IN, Pin.PULL_UP)
 
 # initialize screen pins
@@ -187,7 +187,7 @@ def showGameScreen(p1, p2):
 
     # draw the player 1 and 2 strings
     tft.draw_str("PLAYER 1", P1_BAR_POSX, TITLE_POSY, WHITE, BG, 1)
-    tft.draw_str("PLAYER 2", P1_BAR_POSX, TITLE_POSY, WHITE, BG, 1)
+    tft.draw_str("PLAYER 2", P2_BAR_POSX, TITLE_POSY, WHITE, BG, 1)
 
     # draw the health bars
     drawBar(P1_BAR_POSX, p1)
@@ -231,7 +231,7 @@ def showRoundResult(p1, p2, t1, t2):
 
     # draw the two health bars
     drawBar(P1_BAR_POSX, p1)
-    drawBar(P2_BAR_POSX, p2):
+    drawBar(P2_BAR_POSX, p2)
     drawCentered(roundStatus(t1, t2), STATUS_POS, 1, WHITE)
 
 # draw the winners
@@ -392,6 +392,9 @@ def controllersReady(tries = 3, waitMs = 300):
             return True
     return False
 
+
+# show waiting message
+drawSafe(drawWaiting)
     
 # outer loop to always run when the game is turned on
 while(True):
@@ -412,9 +415,14 @@ while(True):
             # make sure players are ready
             if (not controllersReady(3, 500)):
                 print("Controllers Not Ready - Game Not Started")
+                # print the message that controllers aren't ready
+                drawSafe(showMessage, "CONTROLLERS NOT READY")
+                time.sleep(2)
+                drawSafe(drawWaiting)
                 continue
     
             print("Game is Starting")
+            drawSafe(showStarting)
             time.sleep_ms(3500)
 
             # send start audio packet
@@ -437,6 +445,7 @@ while(True):
             gameOver = False
             roundNo = 0
             aborted = False
+            drawSafe(showGameScreen, startingHealth, startingHealth)
             
             while(not gameOver):
                 
@@ -462,6 +471,7 @@ while(True):
                 e.send(BROADCAST, packet)
                 sentAt = time.ticks_ms()
                 print("Sent Task")
+                drawSafe(showTask, task)
 
                 # clear timestamps and set deadline to get packets back
                 timestamp1 = None
@@ -581,6 +591,7 @@ while(True):
                     print("Players Tied - No Damage Dealt")
 
                 print("Player 1 Health:", player1Health, "\nPlayer 2 Health:", player2Health)
+                drawSafe(showRoundResult, player1Health, player2Health, timestamp1, timestamp2)
                 
                 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # 
                 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # 
@@ -634,6 +645,8 @@ while(True):
             packet = struct.pack(CMD_FMT, SIG, PING_ROUND, END_AUDIO, winner)
             e.send(BROADCAST, packet)
             print("Sent End Audio")
+            drawSafe(showWinner, winner)
 
             # wait 5 seconds before allowing another game to start
             time.sleep(5)
+            drawSafe(drawWaiting)
