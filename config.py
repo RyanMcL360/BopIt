@@ -19,7 +19,7 @@ PLAYER_ID = 1          # 1 for controller one, 2 for controller two
 # Hub address
 # and controller addresses
 # ---------------------------------------------------------------
-HUB_MAC = b"\x80\x45\x6b\x29\x99\x30"   
+HUB_MAC = b"\x10\x20\xba\x1d\xf8\x48"   
 P1_MAC = b"\x80\x45\x6b\x2d\x1b\x48"
 P2_MAC = b"\x80\x45\x6b\x29\xf0\x9c"
 # ---------------------------------------------------------------
@@ -85,7 +85,7 @@ TRACKS = {          # must match the hub-side numbering / SD card file order
     "shield": 1, "attack": 2, "jump": 3, "start": 4,
     "game": 5, "player1": 6, "player2": 7, "tie": 8,
 }
-GAME_AUDIO_MS = 8000  
+GAME_AUDIO_MS = 2300  
 
 # ---------------------------------------------------------------
 # Input tuning 
