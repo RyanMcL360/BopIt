@@ -3,10 +3,8 @@
 #
 # The A3144 is NOT analog. Its output is open-collector: it is released (reads 1)
 # with no magnet, and pulled to ground (reads 0) while the SOUTH pole of a magnet
-# faces the branded side of the chip, close enough.
-#
-# Wire the module's S (signal) pin to a GPIO. The internal pull-up below covers
-# modules that have no pull-up resistor of their own.
+# faces the branded side of the chip
+
  
 from machine import Pin
  
