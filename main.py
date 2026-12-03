@@ -258,5 +258,7 @@ async def main():
         await asyncio.sleep_ms(1500)        # let the module boot
         player.volume(C.DF_VOLUME)
         await asyncio.sleep_ms(100)
+        print("[BOOT] controller ready")
+    await asyncio.gather(listener(), inputs())
 
 asyncio.run(main())
