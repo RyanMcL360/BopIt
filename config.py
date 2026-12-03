@@ -60,7 +60,7 @@ RES_FMT = "<BBBh"     # signature, round_id, player_id, reaction_ms
 
 ATTACK_AXIS = 1        # 0=x, 1=y, 2=z (found with the axis test script)
 ATTACK_SIGN = 1        # 1 or -1 so a forward thrust is positive
-ATTACK_THRESH = 1.0    # forward acceleration in g, start from your tuned value
+ATTACK_THRESH = 1.0    # forward acceleration in g, start tuned value
 ATTACK_RATIO = 2.0     # forward must beat sideways motion by this factor
 
 # ---------------------------------------------------------------
@@ -85,7 +85,7 @@ TRACKS = {          # must match the hub-side numbering / SD card file order
     "shield": 1, "attack": 2, "jump": 3, "start": 4,
     "game": 5, "player1": 6, "player2": 7, "tie": 8,
 }
-GAME_AUDIO_MS = 8000   # TODO: set to the real length of your "game" track
+GAME_AUDIO_MS = 8000  
 
 # ---------------------------------------------------------------
 # Input tuning 
@@ -94,19 +94,17 @@ POLL_MS = 5            # how often inputs are checked
 GRACE_MS = 150         # ignore IMU/magnetometer this long after a round starts
 
 # ---------------------------------------------------------------
-# Hall (shield) sensor: output wired to this GPIO (ADC1 range, away from I2C/I2S/button)
+# Hall  sensor: output wired to this GPIO 
 # ---------------------------------------------------------------
 HALL_PIN = 1
 
 # ---------------------------------------------------------------
 # Message signature and connection check ("ping")
 # Every packet starts with SIGNATURE so stray ESP-NOW traffic is ignored.
-# SIGNATURE MUST be the same byte the hub uses -- confirm with whoever wrote the hub.
+# SIGNATURE MUST be the same byte the hub uses
 #
 # Connection check: the hub sends a normal command packet with
 #   round_id = PING_ROUND, command = PING_CMD, window_ms = PING_WINDOW
-# and the controller echoes the same bytes back. That is why the hub must never
-# use 255 as a real round number (wrap rounds 0..254).
 # ---------------------------------------------------------------
 SIGNATURE = 0x35
 PING_ROUND = 255
