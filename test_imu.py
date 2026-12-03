@@ -1,4 +1,4 @@
-# test_imu.py -- print live shake values so you can pick SHAKE_THRESH
+# test_imu.py -- print live shake values so we can pick SHAKE_THRESH
 # Run in Thonny (green Run button) with bno055.py already saved on the board.
 # Stop with the red Stop button.
 
