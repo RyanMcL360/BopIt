@@ -1,7 +1,6 @@
 # bno055.py -- minimal MicroPython driver for the Bosch BNO055
 # Only what the Brawl-It controller needs: linear acceleration (gravity removed).
-# Register values are from the BNO055 datasheet. UNTESTED on hardware: if
-# something misbehaves, compare against the datasheet register map.
+
 
 import time
 import struct
@@ -55,7 +54,7 @@ class BNO055:
 
     def _set_mode(self, mode):
         self._write(_REG_OPR_MODE, mode)
-        time.sleep_ms(30)                      # datasheet: 7 ms in, 19 ms to config
+        time.sleep_ms(30)                   
 
     # -- readings -------------------------------------------------
     def accel(self):
