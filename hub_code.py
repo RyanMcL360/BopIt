@@ -28,7 +28,7 @@ thresholdStep = 200
 minThreshold = 1000
 
 # pause between each prompt in ms
-delayMin = 1500
+delayMin = 2200
 delayMax = 3500
 
 # initialize button (pin 6 - GPIO)
@@ -68,9 +68,9 @@ SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 480
 
 # screen colors
-BG = (88, 4, 144)
+BG = (149, 34, 199)
 WHITE = (255, 255, 255)
-GREY = (70, 70, 70)
+GREY = (20, 20, 20)
 GREEN = (0, 255, 0)
 YELLOW = (255, 234, 0)
 RED = (255, 0, 0)
@@ -298,7 +298,7 @@ PING_ROUND = 255
 START_AUDIO = 4
 END_AUDIO = 5
 
-"""
+
 # function to check if controllers are on
 def controllersReady(tries = 3, waitMs = 300):
     ready1 = False
@@ -336,18 +336,18 @@ def controllersReady(tries = 3, waitMs = 300):
                 continue
 
             # set whichever player ready
-            if (player == 1) and (mac == CONTROLLER1_MAC):
+            if (player == 1):
                 ready1 = True
-            elif (player == 2) and (mac == CONTROLLER2_MAC):
+            elif (player == 2):
                 ready2 = True
 
         if ready1 and ready2:
             return True
 
     return False
+
+
 """
-
-
 # Player 2 Check removed for Prototype
 # function to check if controllers are on
 def controllersReady(tries = 3, waitMs = 300):
@@ -385,13 +385,13 @@ def controllersReady(tries = 3, waitMs = 300):
                 continue
 
             # set whichever player ready
-            if (player == 1) and (mac == CONTROLLER1_MAC):
+            if (player == 1):
                 ready1 = True
 
         if ready1:
             return True
     return False
-
+"""
 
 # show waiting message
 drawSafe(drawWaiting)
@@ -478,7 +478,7 @@ while(True):
                 timestamp2 = None
                 deadline = threshold + 500
 
-                """
+                
                 # wait for both timestamps or the deadline
                 while((timestamp1 == None or timestamp2 == None) and time.ticks_diff(time.ticks_ms(), sentAt) < deadline):
 
@@ -496,10 +496,6 @@ while(True):
                     if (s != SIG) or (rnd != roundNo):
                         continue
 
-                    # check to make sure its actually the players
-                    if (player == 1 and mac != CONTROLLER1_MAC) or (player == 2 and mac != CONTROLLER2_MAC):
-                        continue
-
                     if (player == 1) and (timestamp1 == None):
                         timestamp1 = t
                     elif (player == 2) and (timestamp2 == None):
@@ -514,9 +510,9 @@ while(True):
                     continue
 
                 print("Packet Received")
+                
+
                 """
-
-
                 # Player 2 Check removed for Prototype
                 # wait for both timestamps or the deadline
                 while((timestamp1 == None) and time.ticks_diff(time.ticks_ms(), sentAt) < deadline):
@@ -535,10 +531,6 @@ while(True):
                     if (s != SIG) or (rnd != roundNo):
                         continue
 
-                    # check to make sure its actually the players
-                    if (player == 1 and mac != CONTROLLER1_MAC):
-                        continue
-
                     if (player == 1) and (timestamp1 == None):
                         timestamp1 = t
                     
@@ -554,7 +546,7 @@ while(True):
                 timestamp2 = -1
 
                 print("Packet Received")
-                
+                """
                     
 
                 # 3. Compare timestamps from players
