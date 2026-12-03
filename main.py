@@ -27,20 +27,16 @@ if HAVE_HALL:
 
 # Set to False ONLY for a bare board with no IMU connected (e.g. testing the hub link).
 # Leave it True for the real game: with True, a missing IMU stops the program with an
-# error, which is what you want. With False, ATTACK can never be detected.
+# error. With False, ATTACK can never be detected.
 HAVE_IMU = True
 if HAVE_IMU:
     import bno055           # driver file for the IMU
 
-# Audio is OFF for now (the DFPlayer isn't available yet). While it's off, play() just
-# prints what it would have announced. The I2S code below is the old MAX98357A plan
-# and will be replaced when the DFPlayer is added; play() is the only function that
-# the rest of the program calls to make sound.
+
 HAVE_AUDIO = True
 
 '''message format: using python's Struct: '<' indicates little endian, B indicates a Byte,
-   H is two bytes unsigned, h is two bytes signed. The formats live in config.py so the
-   hub and both controllers always agree:
+   H is two bytes unsigned, h is two bytes signed:
      CMD_FMT (hub -> controller): signature, round_id, command, window_ms
      RES_FMT (controller -> hub): signature, round_id, player_id, reaction_ms
      (reaction_ms is negative when the player failed: wrong input or timeout)
